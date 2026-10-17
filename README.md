@@ -1,123 +1,117 @@
-<div align="center">
-
 # ArgoLab
 
-**Reusable compositions of independent Skills, organized around one concrete outcome.**
+**Experiments in composing reusable AI agent Skills around concrete outcomes.**
 
-[![Status](https://img.shields.io/badge/status-experimental-orange)](#status)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![CI](https://github.com/boussecsou/argos-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/boussecsou/argos-lab/actions/workflows/ci.yml)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Overview](#overview) · [How an argo works](#how-an-argo-works) · [Repository layout](#repository-layout) · [Evidence so far](#evidence-so-far) · [Contributing](#contributing)
+ArgoLab explores how independent Skills can work together toward a recurring result:
+writing an article, resolving a difficult bug, or producing content for a specific
+publication. It contains prototype packages, controlled experiments, evaluation
+scripts, and published results.
 
-</div>
+**Status: experimental / pre-specification.** This is a repository of instructions
+and research artifacts. There is no application build or standalone agent runtime.
 
----
+## The idea
 
-## Overview
+A **Skill** provides instructions for one capability. An **argo** groups relevant
+Skills around a shared outcome, called a **Destination**.
 
-An **argo** is a modular, reusable package that organizes independent **Skills** around a shared class of outcome — a *Destination* — so an AI system doesn't have to rediscover which capabilities belong together every time a similar task shows up.
+For an evidence-backed article, that can mean combining an editorial brief,
+research, drafting, and quality review. Each Skill remains independently reusable.
+The package describes participation requirements; the agent or runtime chooses
+execution order and tools.
 
-It sits deliberately between two extremes:
+The research question is whether making these compositions explicit provides
+useful structure compared with giving an agent the same Skills independently.
+Benefits must be demonstrated through use and evaluation.
 
-| | Free Skills | **Argo** | Rigid workflow |
-|---|:---:|:---:|:---:|
-| Skills stay independently reusable | ✅ | ✅ | ❌ |
-| Composition is reusable, not rediscovered each time | ❌ | ✅ | ✅ |
-| Runtime keeps control of execution order | ✅ | ✅ | ❌ |
+## Explore the prototypes
 
-An argo is **not** a domain catalogue and **not** a rigid workflow. Its root `SKILL.md` describes the result to reach, the capabilities that belong together, participation rules, and resolution semantics — the runtime still decides execution order and mechanics.
+| Prototype | Intended outcome | Participation model |
+| --- | --- | --- |
+| [Write an article](prototypes/argo-write-article/SKILL.md) | A publishable article supported by evidence, with an editorial brief and QA. | Four required capabilities, plus optional supporting Skills; includes a manifest and resolution rules. |
+| [Resolve a hard bug](prototypes/argo-resolve-hard-bug/SKILL.md) | A validated root cause, a fix protected by regression tests, and a reviewed patch. | Required diagnosis, test-driven fixing, and code review; optional design support. |
+| [Produce an article](prototypes/argo-prod-article/SKILL.md) | A complete article adapted to its intended use, including publication-specific formats when relevant. | Flexible selection: no member Skill is mandatory by default. |
 
-> A Skill makes one capability reusable. An argo makes a *composition* of Skills reusable around a shared outcome.
+The two article packages explore different participation models. The flexible
+prototype should not be assumed to have the same evaluation results as the
+required-capability package.
 
-## How an argo works
+## Start here
 
-```mermaid
-flowchart LR
-    subgraph Destination["🎯 Destination"]
-        D["e.g. ship a publishable,\nevidence-backed article"]
-    end
+1. Open a prototype's root `SKILL.md` to understand its Destination and rules.
+2. Inspect its member Skills and any referenced implementations.
+3. In an agent environment that can read these files, provide a concrete task and
+   ask it to use the chosen package. Tool access and Skill resolution depend on
+   that environment; cloning the repository does not install an integration.
+4. Review the resulting artifacts against the package's completion criteria.
 
-    subgraph Argo["📦 Argo package"]
-        R["SKILL.md — root contract"]
-        M["argo.json — manifest"]
-    end
+For example, with `argo-write-article`, provide an audience, topic, length,
+available sources, and intended publication. Review both the article and the
+evidence and QA artifacts before publishing.
 
-    subgraph Skills["🧩 Independent Skills"]
-        S1["required: editorial-brief"]
-        S2["required: article-evidence"]
-        S3["required: article-drafting"]
-        S4["required: editorial-qa"]
-        S5["optional: copy-editing, SEO fit, ..."]
-    end
+## What the experiments show
 
-    Runtime["🤖 Agent / runtime\n(decides order & mechanics)"]
+[E1.1](experiments/e1.1/README.md) compares the article argo with independent
+Skills across five model blocks.
 
-    R --> Argo
-    M --> Argo
-    Argo -->|declares| Skills
-    Runtime -->|resolves & executes| Skills
-    Skills -->|materially satisfy| D
+| Batch | Setup | Recorded result |
+| --- | --- | --- |
+| [Batch 1](experiments/e1.1/results/summary.md) | The same four required capabilities exposed independently or through an argo. | Inconclusive: both conditions reached full measured coverage; no routing advantage was isolated. |
+| [Batch 2](experiments/e1.1/batch-2/results/summary.md) | A 20-capability registry, adding sixteen irrelevant or conditional capabilities. | Did not support H1: Argo won coverage in two of five model blocks, below the three required by the decision rule. |
+
+In batch 2, mean required-capability coverage was **0.483 for free Skills** and
+**0.600 for Argo**; mean blind quality scores were **9.29** and **9.40 / 10**.
+All free-Skills runners selected the four required capabilities, so selection and
+material participation must be distinguished.
+
+These results do not establish a routing advantage. The reported limitations
+include one runner per model-condition cell, explicit artifact requirements in
+the prompts, and incomplete measurement of stochastic variation. See each
+summary for the protocol, deviations, and interpretation.
+
+## Repository map
+
+| Location | Contents |
+| --- | --- |
+| [`prototypes/`](prototypes/) | Argo packages, member Skills, supporting references, and manifests where provided. |
+| [`experiments/e1.1/`](experiments/e1.1/) | Protocols, tasks, raw runs, blinded outputs, evaluations, results, and Node.js scripts. |
+| [`docs/`](docs/README.md) | Planned specification structure; currently a placeholder. |
+| [`ARGO_PROD_ARTICLE.md`](ARGO_PROD_ARTICLE.md) | Article-production design document. |
+
+The root `SKILL.md` in each prototype is authoritative for that package.
+Where `argo.json` exists, it must agree with the root instructions.
+
+## Development and validation
+
+Use Node.js for the experiment scripts. There is no package-manager setup.
+
+```bash
+git clone https://github.com/boussecsou/argos-lab.git
+cd argos-lab
+git diff --check
+node --check experiments/e1.1/batch-2/scripts/aggregate-results.mjs
 ```
 
-Each Skill keeps its own identity, instructions, and independent reuse elsewhere. The argo's only job is to declare **why these specific capabilities belong together** for a recurring type of result — participation rules (required vs. optional) and resolution semantics (embedded, reference, or dynamic binding) live in the root contract, not inside the Skills themselves.
-
-## Repository layout
-
-```text
-prototypes/                  Reusable Argo packages
-  argo-write-article/          → produce a publishable, evidence-backed article
-  argo-resolve-hard-bug/       → diagnose, fix, test, and review a difficult defect
-experiments/                 Controlled studies evaluating the argo model
-  e1.1/                         → Argo vs. free-Skills capability-coverage experiment
-docs/                        Normative specification docs (in progress)
-skills/                      Standalone authoring/audit Skills
-  argo-creator/                 → canonical Argo authoring and audit Skill
-```
-
-Each Argo package centers on:
-
-| File / folder | Purpose |
-|---|---|
-| `SKILL.md` | Normative local contract — authoritative for both humans and agents. |
-| `argo.json` | Machine-readable manifest; must agree with `SKILL.md`. |
-| `skills/` | Embedded member Skills, when the package ships them directly. |
-| `references/` | Supporting material, loaded only when useful. |
-
-## Evidence so far
-
-The argo model is tested empirically before anything is standardized. The first controlled experiment, **E1.1**, compared `argo-write-article` against the same four Skills exposed independently:
-
-| Measure | Free Skills | Argo | Delta |
-|---|---:|---:|---:|
-| Mean required-capability coverage | 1.000 | 1.000 | 0.000 |
-| Mean blind quality score / 10 | 9.73 | 9.60 | −0.13 |
-| Paired wins (of 5 models) | 0 | 0 | 5 ties |
-
-**Verdict: inconclusive** — both conditions hit the rubric ceiling, so this batch didn't isolate a routing advantage for the argo layer. Full protocol, deviations, and the next-batch plan: [`experiments/e1.1/results/summary.md`](experiments/e1.1/results/summary.md).
-
-This result already shaped project direction: an argo is not justified by claiming it routes Skills better. Its more defensible value is making a *meaningful, reusable composition* of Skills available for a recurring outcome — a claim this repo keeps testing rather than asserting.
-
-## Status
-
-This repository and the argo model are **experimental / pre-specification**. The working strategy is:
-
-```
-build real argos → observe usage → run targeted experiments → publish results → standardize only what survives real use
-```
-
-Claims about quality, routing, portability, or token efficiency are only made where an experiment backs them up.
+The experiment scripts can regenerate blinded artifacts and aggregate results.
+Read the relevant batch documentation before running them: they write generated
+files. CI checks whitespace, JavaScript syntax, and JSON validity; it does not
+establish the quality of the Argo approach.
 
 ## Contributing
 
-Contributions are welcome — new Argo packages, experiments, or fixes to existing ones.
+Useful contributions include trying a prototype on a real task, reporting a
+failure with reproducible evidence, improving documentation, or designing a
+controlled experiment.
 
-1. Read [AGENTS.md](AGENTS.md) first: it covers public-repository safety, Argo authoring constraints, Conventional Commits, and the Notion source-of-truth links.
-2. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and PR expectations.
-3. This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
-4. Found a security issue? See [SECURITY.md](SECURITY.md) — please don't open a public issue.
+Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before making
+changes. Preserve experimental conditions and disclose protocol deviations.
+For security reports, follow [SECURITY.md](SECURITY.md).
+Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-[MIT](LICENSE)
+Repository license: [MIT](LICENSE). Check package provenance and upstream terms
+when reusing third-party Skills.
