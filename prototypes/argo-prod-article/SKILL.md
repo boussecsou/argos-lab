@@ -58,6 +58,11 @@ Stop when the requested Destination is honestly satisfied. This package does not
 - Role: Adapts an article or its ideas for an X post or thread when X is the intended channel.
 - Path: `skills/x-adaptation/SKILL.md`
 
+## x-adoption-article
+
+- Role: Designs and writes a native X Article whose argument, visual hierarchy, pacing, and evidence make it easy to enter, scan, and read on X.
+- Path: `skills/x-adoption-article/SKILL.md`
+
 ## linkedin-adaptation
 
 - Role: Adapts an article or its ideas for the requested LinkedIn format and professional audience.
